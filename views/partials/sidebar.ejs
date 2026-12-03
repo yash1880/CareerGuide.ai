@@ -69,6 +69,13 @@
             </a>
         </li>
         <li>
+            <a href="/applications"
+                class="nav-link sidebar-nav-link text-dark fw-semibold rounded-3 py-2 px-3 custom-sidebar-link <%= sidebarPath === '/applications' ? 'active bg-primary text-white' : '' %>"
+                <% if (sidebarPath === '/applications') { %>aria-current="page"<% } %>>
+                <i class="ri-file-list-3-line fs-5 sidebar-nav-icon"></i><span class="sidebar-nav-label">My Applications</span>
+            </a>
+        </li>
+        <li>
             <a href="/careers"
                 class="nav-link sidebar-nav-link text-dark fw-semibold rounded-3 py-2 px-3 custom-sidebar-link <%= sidebarPath === '/careers' ? 'active bg-primary text-white' : '' %>"
                 <% if (sidebarPath === '/careers') { %>aria-current="page"<% } %>>
@@ -101,13 +108,6 @@
                 class="nav-link sidebar-nav-link text-dark fw-semibold rounded-3 py-2 px-3 custom-sidebar-link <%= sidebarPath === '/ai/counselor' ? 'active bg-primary text-white' : '' %>"
                 <% if (sidebarPath === '/ai/counselor') { %>aria-current="page"<% } %>>
                 <i class="ri-robot-2-line fs-5 sidebar-nav-icon"></i><span class="sidebar-nav-label">AI Career Counselor</span>
-            </a>
-        </li>
-        <li>
-            <a href="/applications"
-                class="nav-link sidebar-nav-link text-dark fw-semibold rounded-3 py-2 px-3 custom-sidebar-link <%= sidebarPath === '/applications' ? 'active bg-primary text-white' : '' %>"
-                <% if (sidebarPath === '/applications') { %>aria-current="page"<% } %>>
-                <i class="ri-file-list-3-line fs-5 sidebar-nav-icon"></i><span class="sidebar-nav-label">My Applications</span>
             </a>
         </li>
     </ul>

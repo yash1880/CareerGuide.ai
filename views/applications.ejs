@@ -2,6 +2,15 @@
     <%- include('partials/sidebar') %>
     <div class="sidebar-page-content">
     <main class="container-fluid py-4 px-4">
+        <% const normalizedApplications = applications.map((application) => {
+            const type = String(application.type || '').trim().toLocaleLowerCase();
+            return { ...application, type: ['internship', 'internships'].includes(type) ? 'Internship' : 'Job' };
+        }); %>
+        <% const totalApplications = normalizedApplications.length; %>
+        <% const jobsApplied = normalizedApplications.filter((application) => application.type === 'Job').length; %>
+        <% const internshipsApplied = normalizedApplications.filter((application) => application.type === 'Internship').length; %>
+        <% const interviewsScheduled = normalizedApplications.filter((application) => ['Interview', 'Offer'].includes(application.status)).length; %>
+
         <div class="mb-4 app-page-heading">
             <h2 class="fw-bold text-dark mb-1"><i class="ri-list-check text-primary me-2"></i>Application Tracker</h2>
             <p class="text-muted mb-0">Keep track of the jobs and internships you have applied to.</p>
@@ -9,48 +18,370 @@
 
         <% if (selectedApplication) { %>
             <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-                <div class="d-flex justify-content-between align-items-start">
+                <div class="d-flex justify-content-between align-items-start gap-3">
                     <div>
-                        <span class="badge bg-primary-subtle text-primary mb-2"><%= selectedApplication.type %></span>
+                        <span class="badge rounded-pill <%= selectedApplication.type === 'Internship' ? 'bg-info-subtle text-info' : 'bg-primary-subtle text-primary' %> mb-2"><%= selectedApplication.type %></span>
                         <h4 class="fw-bold mb-1"><%= selectedApplication.opportunity?.title || 'Opportunity no longer available' %></h4>
                         <p class="text-muted mb-0"><%= selectedApplication.opportunity?.company || 'Details unavailable' %><% if (selectedApplication.opportunity?.location) { %> · <%= selectedApplication.opportunity.location %><% } %></p>
                     </div>
-                    <span class="badge bg-warning-subtle text-warning"><%= selectedApplication.status %></span>
+                    <span class="badge rounded-pill <%= selectedApplication.status === 'Offer' ? 'bg-success-subtle text-success' : selectedApplication.status === 'Interview' ? 'status-interview-badge' : selectedApplication.status === 'In Review' ? 'bg-warning-subtle text-warning' : selectedApplication.status === 'Rejected' ? 'bg-danger-subtle text-danger' : 'bg-primary-subtle text-primary' %>"><%= selectedApplication.status %></span>
                 </div>
                 <p class="small text-muted mt-3 mb-0">Applied <%= selectedApplication.createdAt ? new Date(selectedApplication.createdAt).toLocaleDateString() : 'date unavailable' %></p>
             </div>
         <% } %>
 
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <% if (applications.length) { %>
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr><th class="px-4 py-3">Role</th><th>Company</th><th>Type</th><th>Applied</th><th>Status</th></tr>
-                        </thead>
-                        <tbody>
-                            <% applications.forEach((application) => { %>
-                                <tr>
-                                    <td class="px-4 py-3 fw-semibold"><a class="text-decoration-none" href="/applications/view/<%= application._id %>"><%= application.opportunity?.title || 'Opportunity no longer available' %></a></td>
-                                    <td><%= application.opportunity?.company || 'Details unavailable' %></td>
-                                    <td><%= application.type %></td>
-                                    <td><%= application.createdAt ? new Date(application.createdAt).toLocaleDateString() : '—' %></td>
-                                    <td><span class="badge bg-warning-subtle text-warning"><%= application.status %></span></td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Total Applications</span>
+                        <span class="bg-primary-subtle text-primary p-2 rounded-3"><i class="ri-file-list-3-line fs-5"></i></span>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-0" id="totalApplicationsKpi"><%= totalApplications %></h3>
+                    <span class="text-muted small mt-1">Across jobs and internships</span>
                 </div>
-            <% } else { %>
-                <div class="text-center py-5 px-3">
-                    <i class="ri-folder-open-line fs-1 text-primary"></i>
-                    <h5 class="fw-bold mt-2">No applications yet</h5>
-                    <p class="text-muted mb-3">Applications you track from job or internship listings will appear here.</p>
-                    <a class="btn btn-primary rounded-pill px-4" href="/jobs">Explore opportunities</a>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Jobs Applied</span>
+                        <span class="bg-info-subtle text-info p-2 rounded-3"><i class="ri-briefcase-4-line fs-5"></i></span>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-0" id="jobsAppliedKpi"><%= jobsApplied %></h3>
+                    <span class="text-muted small mt-1">Job applications tracked</span>
                 </div>
-            <% } %>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Internships Applied</span>
+                        <span class="bg-success-subtle text-success p-2 rounded-3"><i class="ri-graduation-cap-line fs-5"></i></span>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-0" id="internshipsAppliedKpi"><%= internshipsApplied %></h3>
+                    <span class="text-muted small mt-1">Internship applications tracked</span>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Shortlisted</span>
+                        <span class="bg-warning-subtle text-warning p-2 rounded-3"><i class="ri-calendar-check-line fs-5"></i></span>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-0" id="interviewsScheduledKpi"><%= interviewsScheduled %></h3>
+                    <span class="text-muted small mt-1">Interviews and offers</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+            <div class="row g-3 align-items-center">
+                <div class="col-12 col-xl-5">
+                    <div class="nav nav-pills gap-2" role="group" aria-label="Filter applications by type">
+                        <button type="button" class="btn btn-primary rounded-pill px-3 application-type-filter active" data-type="all" aria-pressed="true">All <span class="badge bg-white text-primary ms-1"><%= totalApplications %></span></button>
+                        <button type="button" class="btn btn-light rounded-pill px-3 application-type-filter" data-type="Job" aria-pressed="false">Jobs</button>
+                        <button type="button" class="btn btn-light rounded-pill px-3 application-type-filter" data-type="Internship" aria-pressed="false">Internships</button>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-5 col-xl-3">
+                    <label class="visually-hidden" for="statusFilter">Filter by application status</label>
+                    <select id="statusFilter" class="form-select bg-light border-0 shadow-none py-2">
+                        <option value="">All Statuses</option>
+                        <% ['Applied', 'In Review', 'Interview', 'Offer', 'Rejected'].forEach((status) => { %>
+                            <option value="<%= status %>"><%= status %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-7 col-xl-4">
+                    <label class="visually-hidden" for="applicationSearch">Search by role or company</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0"><i class="ri-search-line text-muted"></i></span>
+                        <input type="search" id="applicationSearch" class="form-control bg-light border-0 shadow-none py-2" placeholder="Search role or company...">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0">Your applications</h5>
+            <span id="resultsCount" class="text-muted small"><%= totalApplications %> applications</span>
+        </div>
+
+        <div id="applicationsTableCard" class="card border-0 shadow-sm rounded-4 overflow-hidden <%= totalApplications ? '' : 'd-none' %>">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-4 py-3">Role</th>
+                            <th class="py-3">Company</th>
+                            <th class="py-3">Type</th>
+                            <th class="py-3">Applied</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3 text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody">
+                        <% normalizedApplications.forEach((application) => { %>
+                            <% const role = application.opportunity?.title || 'Opportunity no longer available'; %>
+                            <% const company = application.opportunity?.company || 'Details unavailable'; %>
+                            <% const currentStatus = application.status || 'Applied'; %>
+                            <% const statusClass = currentStatus.toLowerCase().replace(/\s+/g, '-'); %>
+                            <tr class="application-row"
+                                data-type="<%= application.type %>"
+                                data-status="<%= currentStatus %>"
+                                data-search="<%= `${role} ${company}`.toLocaleLowerCase() %>">
+                                <td class="px-4 py-3 fw-semibold">
+                                    <a class="text-dark text-decoration-none" href="/applications/view/<%= application._id %>"><%= role %></a>
+                                </td>
+                                <td class="py-3 text-muted"><%= company %></td>
+                                <td class="py-3">
+                                    <span class="badge rounded-pill <%= application.type === 'Internship' ? 'bg-info-subtle text-info' : 'bg-primary-subtle text-primary' %>">
+                                        <i class="<%= application.type === 'Internship' ? 'ri-graduation-cap-line' : 'ri-briefcase-4-line' %> me-1"></i><%= application.type %>
+                                    </span>
+                                </td>
+                                <td class="py-3 text-muted"><%= application.createdAt ? new Date(application.createdAt).toLocaleDateString() : '—' %></td>
+                                <td class="py-3">
+                                    <select class="form-select form-select-sm application-status status-<%= statusClass %>"
+                                            aria-label="Update status for <%= role %>"
+                                            data-id="<%= application._id %>"
+                                            data-saved-status="<%= currentStatus %>">
+                                        <% ['Applied', 'In Review', 'Interview', 'Offer', 'Rejected'].forEach((status) => { %>
+                                            <option value="<%= status %>" <%= currentStatus === status ? 'selected' : '' %>><%= status %></option>
+                                        <% }) %>
+                                    </select>
+                                </td>
+                                <td class="py-3 text-end pe-4">
+                                    <a class="btn btn-light btn-sm rounded-circle border" href="/applications/view/<%= application._id %>" title="View application details" aria-label="View details for <%= role %>">
+                                        <i class="ri-eye-line"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger btn-sm rounded-pill ms-1 application-withdraw"
+                                            data-id="<%= application._id %>" aria-label="Withdraw <%= role %>">
+                                        <i class="ri-close-circle-line me-1"></i>Withdraw
+                                    </button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="applicationsEmptyState" class="card border-0 shadow-sm rounded-4 text-center p-5 bg-white <%= totalApplications ? 'd-none' : '' %>" role="status">
+            <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 64px; height: 64px;">
+                <i class="ri-folder-open-line fs-2"></i>
+            </div>
+            <h5 id="emptyStateTitle" class="fw-bold mt-1">No applications yet</h5>
+            <p id="emptyStateMessage" class="text-muted mb-4"><%= totalApplications ? 'No applications match these filters. Try changing your search or filters.' : 'Start tracking jobs and internships to build your application pipeline.' %></p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a class="btn btn-primary rounded-pill px-4" href="/jobs"><i class="ri-briefcase-4-line me-1"></i>Explore Jobs</a>
+                <a class="btn btn-outline-primary rounded-pill px-4" href="/internships"><i class="ri-graduation-cap-line me-1"></i>Explore Internships</a>
+            </div>
         </div>
     </main>
-    
     </div>
+
+    <div id="trackerToast" class="alert d-none position-fixed top-0 end-0 m-3 shadow" role="status" aria-live="polite" style="z-index: 1080; min-width: 280px;">
+        <div class="d-flex align-items-center justify-content-between gap-3">
+            <span id="trackerToastMessage"></span>
+            <button type="button" class="btn-close" aria-label="Dismiss notification"></button>
+        </div>
+    </div>
+
+    <style>
+        .application-status {
+            width: auto;
+            min-width: 132px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .application-status.status-applied {
+            background-color: var(--bs-primary-bg-subtle);
+            color: var(--bs-primary-text-emphasis);
+        }
+
+        .application-status.status-in-review {
+            background-color: var(--bs-warning-bg-subtle);
+            color: var(--bs-warning-text-emphasis);
+        }
+
+        .application-status.status-interview {
+            background-color: rgba(111, 66, 193, 0.12);
+            color: #6f42c1;
+        }
+
+        .application-status.status-offer {
+            background-color: var(--bs-success-bg-subtle);
+            color: var(--bs-success-text-emphasis);
+        }
+
+        .application-status.status-rejected {
+            background-color: var(--bs-danger-bg-subtle);
+            color: var(--bs-danger-text-emphasis);
+        }
+
+        .status-interview-badge {
+            background-color: rgba(111, 66, 193, 0.12);
+            color: #6f42c1;
+        }
+    </style>
+
+    <script>
+        const applicationRows = Array.from(document.querySelectorAll('.application-row'));
+        const typeFilters = document.querySelectorAll('.application-type-filter');
+        const statusFilter = document.getElementById('statusFilter');
+        const applicationSearch = document.getElementById('applicationSearch');
+        const applicationsTableCard = document.getElementById('applicationsTableCard');
+        const applicationsEmptyState = document.getElementById('applicationsEmptyState');
+        const emptyStateTitle = document.getElementById('emptyStateTitle');
+        const emptyStateMessage = document.getElementById('emptyStateMessage');
+        const resultsCount = document.getElementById('resultsCount');
+        const trackerToast = document.getElementById('trackerToast');
+        const trackerToastMessage = document.getElementById('trackerToastMessage');
+        const statusColors = {
+            'Applied': 'status-applied',
+            'In Review': 'status-in-review',
+            'Interview': 'status-interview',
+            'Offer': 'status-offer',
+            'Rejected': 'status-rejected'
+        };
+        let selectedType = 'all';
+        let toastTimer;
+
+        const showToast = (message, isError) => {
+            window.clearTimeout(toastTimer);
+            trackerToast.className = `alert ${isError ? 'alert-danger' : 'alert-success'} position-fixed top-0 end-0 m-3 shadow`;
+            trackerToastMessage.textContent = message;
+            toastTimer = window.setTimeout(() => trackerToast.classList.add('d-none'), 3500);
+        };
+
+        const updateStatusStyle = (select) => {
+            select.classList.remove(...Object.values(statusColors));
+            select.classList.add(statusColors[select.value] || statusColors.Applied);
+        };
+
+        const updateKpis = () => {
+            const activeRows = applicationRows.filter((row) => row.isConnected);
+            const statuses = activeRows.map((row) => row.dataset.status);
+            document.getElementById('totalApplicationsKpi').textContent = activeRows.length;
+            document.getElementById('jobsAppliedKpi').textContent =
+                activeRows.filter((row) => row.dataset.type === 'Job').length;
+            document.getElementById('internshipsAppliedKpi').textContent =
+                activeRows.filter((row) => row.dataset.type === 'Internship').length;
+            document.getElementById('interviewsScheduledKpi').textContent =
+                statuses.filter((status) => ['Interview', 'Offer'].includes(status)).length;
+        };
+
+        const filterApplications = () => {
+            const selectedStatus = statusFilter.value;
+            const searchTerm = applicationSearch.value.trim().toLocaleLowerCase();
+            const activeRows = applicationRows.filter((row) => row.isConnected);
+            let visibleCount = 0;
+
+            activeRows.forEach((row) => {
+                const matchesType = selectedType === 'all' || row.dataset.type === selectedType;
+                const matchesStatus = !selectedStatus || row.dataset.status === selectedStatus;
+                const matchesSearch = !searchTerm || row.dataset.search.includes(searchTerm);
+                const isVisible = matchesType && matchesStatus && matchesSearch;
+                row.classList.toggle('d-none', !isVisible);
+                if (isVisible) visibleCount++;
+            });
+
+            applicationsTableCard.classList.toggle('d-none', visibleCount === 0);
+            applicationsEmptyState.classList.toggle('d-none', visibleCount > 0);
+            resultsCount.textContent = `Showing ${visibleCount} of ${activeRows.length} applications`;
+
+            const hasFilters = activeRows.length > 0 &&
+                (selectedType !== 'all' || Boolean(selectedStatus) || Boolean(searchTerm));
+            emptyStateTitle.textContent = hasFilters ? 'No matching applications' : 'No applications yet';
+            emptyStateMessage.textContent = hasFilters
+                ? 'No applications match these filters. Try changing your search or filters.'
+                : 'Start tracking jobs and internships to build your application pipeline.';
+        };
+
+        typeFilters.forEach((button) => {
+            button.addEventListener('click', () => {
+                selectedType = button.dataset.type;
+                typeFilters.forEach((filterButton) => {
+                    const isActive = filterButton === button;
+                    filterButton.classList.toggle('btn-primary', isActive);
+                    filterButton.classList.toggle('btn-light', !isActive);
+                    filterButton.classList.toggle('active', isActive);
+                    filterButton.setAttribute('aria-pressed', String(isActive));
+                    const countBadge = filterButton.querySelector('.badge');
+                    if (countBadge) {
+                        countBadge.classList.toggle('bg-white', isActive);
+                        countBadge.classList.toggle('text-primary', isActive);
+                        countBadge.classList.toggle('bg-primary', !isActive);
+                        countBadge.classList.toggle('text-white', !isActive);
+                    }
+                });
+                filterApplications();
+            });
+        });
+
+        statusFilter.addEventListener('change', filterApplications);
+        applicationSearch.addEventListener('input', filterApplications);
+
+        document.querySelectorAll('.application-status').forEach((select) => {
+            updateStatusStyle(select);
+            select.addEventListener('change', async () => {
+                const previousStatus = select.dataset.savedStatus || select.value;
+                select.disabled = true;
+                try {
+                    const response = await fetch(`/applications/api/${encodeURIComponent(select.dataset.id)}/status`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: select.value })
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Unable to update application status.');
+                    select.dataset.savedStatus = select.value;
+                    select.closest('.application-row').dataset.status = select.value;
+                    updateStatusStyle(select);
+                    updateKpis();
+                    filterApplications();
+                    showToast(result.message || 'Application status updated.', false);
+                } catch (error) {
+                    select.value = previousStatus;
+                    updateStatusStyle(select);
+                    showToast(error.message || 'Could not reach the server. Please try again.', true);
+                } finally {
+                    select.disabled = false;
+                }
+            });
+        });
+
+        document.querySelectorAll('.application-withdraw').forEach((button) => {
+            button.addEventListener('click', async () => {
+                if (!window.confirm('Remove this application from your tracker? This will not withdraw your application with the employer.')) {
+                    return;
+                }
+
+                button.disabled = true;
+                try {
+                    const response = await fetch(`/applications/api/${encodeURIComponent(button.dataset.id)}`, {
+                        method: 'DELETE'
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.message || 'Unable to remove this application.');
+
+                    button.closest('.application-row').remove();
+                    updateKpis();
+                    filterApplications();
+                    showToast(result.message || 'Application removed from your tracker.', false);
+                } catch (error) {
+                    showToast(error.message || 'Could not reach the server. Please try again.', true);
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        trackerToast.querySelector('.btn-close').addEventListener('click', () => {
+            window.clearTimeout(toastTimer);
+            trackerToast.classList.add('d-none');
+        });
+
+        filterApplications();
+    </script>
 </body>

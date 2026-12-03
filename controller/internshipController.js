@@ -5,23 +5,17 @@ export const getInternshipsPage = async (req, res) => {
     try {
         const [storedInternships, legacyInternships] = await Promise.all([
             Internship.find().sort({ createdAt: -1 }).lean(),
-            Job.find({ type: 'Internship' })
-                .select('title company salary location description postedDate createdAt')
+            Job.find({ type: /^\s*internships?\s*$/i })
+                .select('slug title company salary location description postedDate createdAt')
                 .sort({ createdAt: -1 })
                 .lean()
         ]);
-        const storedKeys = new Set(storedInternships.map((internship) =>
-            `${internship.title}|${internship.company}|${internship.location}`.toLocaleLowerCase()
-        ));
         const internships = [
             ...storedInternships.map((internship) => ({
                 ...internship,
                 trackerType: 'Internship'
             })),
             ...legacyInternships
-                .filter((internship) => !storedKeys.has(
-                    `${internship.title}|${internship.company}|${internship.location}`.toLocaleLowerCase()
-                ))
                 .map((internship) => ({
                     ...internship,
                     stipend: internship.salary || '',

@@ -135,6 +135,11 @@
                     applicationMessage.className = `alert ${response.ok || response.status === 409 ? 'alert-success' : 'alert-warning'}`;
                     applicationMessage.classList.remove('d-none');
                     if (response.ok || response.status === 409) {
+                        const trackerLink = document.createElement('a');
+                        trackerLink.href = '/applications';
+                        trackerLink.className = 'alert-link ms-2';
+                        trackerLink.textContent = 'View My Applications';
+                        applicationMessage.append(trackerLink);
                         const applyLink = button.dataset.applyLink;
                         if (applyLink && applyLink !== '#') {
                             if (/^(https?:\/\/|\/)/i.test(applyLink)) {

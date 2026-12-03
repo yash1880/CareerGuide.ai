@@ -25,14 +25,43 @@
                             <div class="small text-muted mb-3">
                                 <div><i class="ri-map-pin-line me-1"></i><%= internship.location %></div>
                                 <div class="mt-1"><i class="ri-time-line me-1"></i><%= internship.duration || 'Duration not specified' %> · <%= internship.stipend || 'Stipend not specified' %></div>
-                                <% if (internship.postedDate) { %>
-                                    <div class="mt-1"><i class="ri-calendar-line me-1"></i>Posted <%= internship.postedDate %></div>
-                                <% } %>
                             </div>
-                            <button class="btn btn-primary rounded-pill track-application"
-                                    data-id="<%= internship._id %>"
-                                    data-type="<%= internship.trackerType || 'Internship' %>">Track application</button>
+                            <div class="d-flex align-items-center justify-content-between gap-2 pt-3 border-top">
+                                <span class="text-muted" style="font-size: 11px;"><%= internship.postedDate || 'Recently posted' %></span>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold"
+                                            data-bs-toggle="modal" data-bs-target="#internshipDetails<%= internship._id %>">View Details</button>
+                                    <button type="button" class="btn btn-primary btn-sm px-3 rounded-pill fw-semibold shadow-sm track-application"
+                                            data-id="<%= internship.slug || internship._id %>" data-type="Internship">Apply Now</button>
+                                </div>
+                            </div>
                         </article>
+                        <div class="modal fade" id="internshipDetails<%= internship._id %>" tabindex="-1"
+                             aria-labelledby="internshipDetailsTitle<%= internship._id %>" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 rounded-4 shadow">
+                                    <div class="modal-header border-0 pb-0">
+                                        <div>
+                                            <span class="badge bg-info-subtle text-info rounded-pill mb-2">Internship</span>
+                                            <h5 class="modal-title fw-bold" id="internshipDetailsTitle<%= internship._id %>"><%= internship.title %></h5>
+                                            <p class="text-primary fw-semibold mb-0"><%= internship.company %></p>
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p class="text-muted"><%= internship.description %></p>
+                                        <div class="small text-muted d-flex flex-column gap-2">
+                                            <span><i class="ri-map-pin-line me-1"></i><%= internship.location %></span>
+                                            <span><i class="ri-time-line me-1"></i><%= internship.duration || 'Duration not specified' %></span>
+                                            <span><i class="ri-money-rupee-circle-line me-1"></i><%= internship.stipend || 'Stipend not specified' %></span>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0 pt-0">
+                                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 <% }) %>
             </div>
@@ -47,28 +76,43 @@
     <%- include('partials/footer') %>
     </div>
     <script>
+        const applicationMessage = document.getElementById('applicationMessage');
+
+        document.querySelectorAll('.modal').forEach((modal) => {
+            modal.addEventListener('show.bs.modal', () => {
+                applicationMessage.textContent = '';
+                applicationMessage.className = 'alert d-none';
+            });
+        });
+
         document.querySelectorAll('.track-application').forEach((button) => {
             button.addEventListener('click', async () => {
                 button.disabled = true;
-                const message = document.getElementById('applicationMessage');
                 try {
                     const response = await fetch('/applications/api/apply', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             jobOrInternshipId: button.dataset.id,
-                            type: button.dataset.type
+                            type: 'Internship'
                         })
                     });
                     const result = await response.json();
-                    message.textContent = result.message || 'Unable to track this application.';
-                    message.className = `alert ${response.ok || response.status === 409 ? 'alert-success' : 'alert-warning'}`;
-                    if (response.ok || response.status === 409) button.textContent = 'Application tracked';
+                    applicationMessage.textContent = result.message || 'Unable to track this application.';
+                    applicationMessage.className = `alert ${response.ok || response.status === 409 ? 'alert-success' : 'alert-warning'}`;
+                    if (response.ok || response.status === 409) {
+                        button.textContent = 'Application tracked';
+                        const trackerLink = document.createElement('a');
+                        trackerLink.href = '/applications';
+                        trackerLink.className = 'alert-link ms-2';
+                        trackerLink.textContent = 'View My Applications';
+                        applicationMessage.append(trackerLink);
+                    }
                 } catch (error) {
-                    message.textContent = 'Could not reach the server. Please try again.';
-                    message.className = 'alert alert-danger';
+                    applicationMessage.textContent = 'Could not reach the server. Please try again.';
+                    applicationMessage.className = 'alert alert-danger';
                 } finally {
-                    message.classList.remove('d-none');
+                    applicationMessage.classList.remove('d-none');
                     button.disabled = false;
                 }
             });

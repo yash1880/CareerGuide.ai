@@ -3,25 +3,58 @@ import mongoose from 'mongoose';
 import Internship from '../models/Internship.js';
 import Job from '../models/Job.js';
 
+const APPLICATION_STATUSES = ['Applied', 'In Review', 'Interview', 'Offer', 'Rejected'];
+
+const normalizeApplicationType = (type) => {
+    const normalizedType = typeof type === 'string' ? type.trim().toLocaleLowerCase() : '';
+    return normalizedType === 'internship' || normalizedType === 'internships'
+        ? 'Internship'
+        : 'Job';
+};
+
+const findOpportunityByReference = async (Model, reference) => {
+    if (mongoose.isValidObjectId(reference)) {
+        const opportunity = await Model.findById(reference).select('_id type');
+        if (opportunity) return opportunity;
+    }
+
+    return Model.findOne({ slug: reference }).select('_id type');
+};
+
 const getApplicationsForUser = async (userId) => {
     const applications = await Application.find({ userId }).sort({ createdAt: -1 }).lean();
-    const jobIds = applications.filter((application) => application.type === 'Job')
-        .map((application) => application.jobOrInternshipId);
-    const internshipIds = applications.filter((application) => application.type === 'Internship')
-        .map((application) => application.jobOrInternshipId);
+    const opportunityIds = applications.map((application) => application.jobOrInternshipId);
     const [jobs, internships] = await Promise.all([
-        Job.find({ _id: { $in: jobIds } }).select('title company location').lean(),
-        Internship.find({ _id: { $in: internshipIds } }).select('title company location').lean()
+        Job.find({ _id: { $in: opportunityIds } }).select('title company location type').lean(),
+        Internship.find({ _id: { $in: opportunityIds } }).select('title company location').lean()
     ]);
-    const opportunities = new Map([
-        ...jobs.map((item) => [`Job:${item._id}`, item]),
-        ...internships.map((item) => [`Internship:${item._id}`, item])
-    ]);
+    const opportunities = new Map();
+    jobs.forEach((item) => {
+        opportunities.set(`Job:${item._id}`, item);
+        if (normalizeApplicationType(item.type) === 'Internship') {
+            opportunities.set(`Internship:${item._id}`, item);
+        }
+    });
+    internships.forEach((item) => opportunities.set(`Internship:${item._id}`, item));
 
-    return applications.map((application) => ({
-        ...application,
-        opportunity: opportunities.get(`${application.type}:${application.jobOrInternshipId}`) || null
-    }));
+    return applications.map((application) => {
+        const jobOpportunity = opportunities.get(`Job:${application.jobOrInternshipId}`);
+        const type = normalizeApplicationType(application.type) === 'Internship' ||
+            normalizeApplicationType(jobOpportunity?.type) === 'Internship'
+            ? 'Internship'
+            : 'Job';
+
+        return {
+            ...application,
+            type,
+            status: application.status === 'Reviewing'
+                ? 'In Review'
+                : application.status === 'Accepted'
+                    ? 'Offer'
+                    : application.status,
+            opportunity: opportunities.get(`${type}:${application.jobOrInternshipId}`) || null
+        };
+    });
 };
 
 const renderApplications = async (req, res, selectedApplication = null) => {
@@ -65,17 +98,26 @@ export const getApplicationDetail = async (req, res, next) => {
 export const applyPosition = async (req, res, next) => {
     try {
         const { jobOrInternshipId, type } = req.body;
-        if (!mongoose.isValidObjectId(jobOrInternshipId) || !['Job', 'Internship'].includes(type)) {
+        const reference = typeof jobOrInternshipId === 'string' ? jobOrInternshipId.trim() : '';
+        if (!reference || !['Job', 'Internship'].includes(type)) {
             return res.status(400).json({ message: 'A valid opportunity and type are required.' });
         }
-        const Opportunity = type === 'Job' ? Job : Internship;
-        const opportunity = await Opportunity.findById(jobOrInternshipId).select('_id');
+        let opportunity = type === 'Job'
+            ? await findOpportunityByReference(Job, reference)
+            : await findOpportunityByReference(Internship, reference);
+        if (!opportunity && type === 'Internship') {
+            const legacyOpportunity = await findOpportunityByReference(Job, reference);
+            if (legacyOpportunity && normalizeApplicationType(legacyOpportunity.type) === 'Internship') {
+                opportunity = legacyOpportunity;
+            }
+        }
         if (!opportunity) {
             return res.status(404).json({ message: 'The selected opportunity was not found.' });
         }
+        const opportunityId = opportunity._id;
         const existingApplication = await Application.findOne({
             userId: req.user._id,
-            jobOrInternshipId,
+            jobOrInternshipId: opportunityId,
             type
         });
         if (existingApplication) {
@@ -83,11 +125,55 @@ export const applyPosition = async (req, res, next) => {
         }
         const application = await Application.create({
             userId: req.user._id,
-            jobOrInternshipId,
+            jobOrInternshipId: opportunityId,
             type
         });
         res.status(201).json({ message: 'Application submitted successfully.', application });
     } catch (error) {
         next(error);
+    }
+};
+
+export const updateApplicationStatus = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { status } = req.body;
+        if (!mongoose.isValidObjectId(id) || !APPLICATION_STATUSES.includes(status)) {
+            return res.status(400).json({ message: 'A valid application and status are required.' });
+        }
+
+        const application = await Application.findOneAndUpdate(
+            { _id: id, userId: req.user._id },
+            { $set: { status } },
+            { new: true, runValidators: true }
+        );
+        if (!application) {
+            return res.status(404).json({ message: 'Application not found.' });
+        }
+
+        return res.json({ message: 'Application status updated.', application });
+    } catch (error) {
+        return next(error);
+    }
+};
+
+export const withdrawApplication = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ message: 'A valid application is required.' });
+        }
+
+        const application = await Application.findOneAndDelete({
+            _id: id,
+            userId: req.user._id
+        });
+        if (!application) {
+            return res.status(404).json({ message: 'Application not found.' });
+        }
+
+        return res.json({ message: 'Application removed from your tracker.' });
+    } catch (error) {
+        return next(error);
     }
 };

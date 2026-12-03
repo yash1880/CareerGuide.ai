@@ -63,7 +63,7 @@ test('internship page includes saved internships and seeded internship listings'
         lean: async () => [savedInternship]
     });
     Job.find = (filter) => {
-        assert.deepEqual(filter, { type: 'Internship' });
+        assert.deepEqual(filter, { type: /^\s*internships?\s*$/i });
         return {
             select() {
                 return this;
@@ -85,7 +85,7 @@ test('internship page includes saved internships and seeded internship listings'
     assert.equal(res.locals.internships[1].stipend, '₹15,000/month');
 });
 
-test('internship page avoids duplicate records already copied to the internship collection', async () => {
+test('internship page renders every stored and legacy internship listing', async () => {
     const savedInternship = {
         _id: 'saved-id',
         title: 'React UI Intern',
@@ -118,15 +118,17 @@ test('internship page avoids duplicate records already copied to the internship 
 
     await getInternshipsPage({ user: null }, res);
 
-    assert.equal(res.locals.internships.length, 1);
+    assert.equal(res.locals.internships.length, 2);
     assert.equal(res.locals.internships[0].trackerType, 'Internship');
+    assert.equal(res.locals.internships[1].trackerType, 'Job');
 });
 
-test('internship listing displays legacy listings and sends the correct tracker type', async () => {
+test('internship listing provides job-style actions and always tracks as an internship', async () => {
     const html = await ejs.renderFile(path.join(viewsDirectory, 'internships.ejs'), {
         user: null,
         internships: [{
             _id: 'legacy-id',
+            slug: 'react-ui-intern',
             title: 'React UI Intern',
             company: 'Code Studio',
             stipend: '₹15,000/month',
@@ -141,6 +143,10 @@ test('internship listing displays legacy listings and sends the correct tracker 
     assert.match(html, /React UI Intern/);
     assert.match(html, /Duration not specified/);
     assert.match(html, /₹15,000\/month/);
-    assert.match(html, /data-type="Job"/);
-    assert.match(html, /type: button\.dataset\.type/);
+    assert.match(html, /View Details/);
+    assert.match(html, /Apply Now/);
+    assert.match(html, /data-id="react-ui-intern" data-type="Internship"/);
+    assert.match(html, /type: 'Internship'/);
+    assert.match(html, /internshipDetailslegacy-id/);
+    assert.match(html, /show\.bs\.modal/);
 });

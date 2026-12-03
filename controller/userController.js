@@ -6,6 +6,13 @@ import { v2 as cloudinary } from 'cloudinary';
 
 const PROFILE_FIELDS = ['name', 'email', 'targetRole', 'githubLink', 'country', 'language', 'profileImage'];
 
+const normalizeOpportunityType = (type) => {
+    const normalizedType = typeof type === 'string' ? type.trim().toLocaleLowerCase() : '';
+    return normalizedType === 'internship' || normalizedType === 'internships'
+        ? 'Internship'
+        : 'Job';
+};
+
 async function uploadProfileImage(buffer) {
     const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
     if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
@@ -75,24 +82,29 @@ export const getDashboard = async (req, res) => {
         const storedApplications = await Application.find({ userId: user._id })
             .sort({ createdAt: -1 })
             .lean();
-        const jobIds = storedApplications
-            .filter((application) => application.type === 'Job')
-            .map((application) => application.jobOrInternshipId);
-        const internshipIds = storedApplications
-            .filter((application) => application.type === 'Internship')
-            .map((application) => application.jobOrInternshipId);
+        const opportunityIds = storedApplications.map((application) => application.jobOrInternshipId);
         const [jobs, internships] = await Promise.all([
-            Job.find({ _id: { $in: jobIds } }).select('title company').lean(),
-            Internship.find({ _id: { $in: internshipIds } }).select('title company').lean()
+            Job.find({ _id: { $in: opportunityIds } }).select('title company type').lean(),
+            Internship.find({ _id: { $in: opportunityIds } }).select('title company').lean()
         ]);
-        const opportunities = new Map([
-            ...jobs.map((item) => [`Job:${item._id}`, item]),
-            ...internships.map((item) => [`Internship:${item._id}`, item])
-        ]);
+        const opportunities = new Map();
+        jobs.forEach((item) => {
+            opportunities.set(`Job:${item._id}`, item);
+            if (normalizeOpportunityType(item.type) === 'Internship') {
+                opportunities.set(`Internship:${item._id}`, item);
+            }
+        });
+        internships.forEach((item) => opportunities.set(`Internship:${item._id}`, item));
         const applications = storedApplications.map((application) => {
-            const opportunity = opportunities.get(`${application.type}:${application.jobOrInternshipId}`);
+            const jobOpportunity = opportunities.get(`Job:${application.jobOrInternshipId}`);
+            const type = normalizeOpportunityType(application.type) === 'Internship' ||
+                normalizeOpportunityType(jobOpportunity?.type) === 'Internship'
+                ? 'Internship'
+                : 'Job';
+            const opportunity = opportunities.get(`${type}:${application.jobOrInternshipId}`);
             return {
                 ...application,
+                type,
                 companyName: opportunity?.company || 'Opportunity no longer available',
                 role: opportunity?.title || 'Opportunity details unavailable',
                 dateApplied: application.createdAt

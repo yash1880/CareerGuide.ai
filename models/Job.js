@@ -1,6 +1,10 @@
 import mongoose from 'mongoose';
 
 const jobSchema = new mongoose.Schema({
+    slug: {
+        type: String,
+        trim: true
+    },
     title: 
     { 
         type: String, 

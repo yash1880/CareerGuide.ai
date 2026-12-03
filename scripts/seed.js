@@ -2,9 +2,12 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import Job from '../models/Job.js';
 import connectDB from '../config/db.js';
+import dns from 'node:dns';
+
+// Atlas (mongodb+srv) ke liye Google/Cloudflare DNS use karo
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 dotenv.config();
-connectDB();
 
 const initialOpportunities = [
     // ==================== SURAT (5 Jobs + 5 Internships) ====================
@@ -622,6 +625,7 @@ const initialOpportunities = [
 
 const seedDB = async () => {
     try {
+        await connectDB();
         await Job.deleteMany({});
         await Job.insertMany(initialOpportunities);
         console.log("Database Seeded Successfully with Jobs!");

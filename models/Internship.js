@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 const internshipSchema = new mongoose.Schema({
+    slug: { type: String, trim: true },
     title: { type: String, required: true },
     company: { type: String, required: true },
     stipend: { type: String, required: true },
