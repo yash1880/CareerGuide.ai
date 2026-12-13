@@ -255,78 +255,63 @@
         </section>
 
         <section class="about-team mb-4" id="team">
-            <div class="card border-0 shadow-sm rounded-4 p-4">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div class="about-team-shell">
+                <div class="about-team-heading">
                     <div>
                         <span class="about-section-label">Collaborative build</span>
-                        <h2 class="h4 fw-bold mb-1 text-dark">Meet the Team</h2>
-                        <p class="text-muted small mb-0">Built collaboratively as a group academic project for CareerGuide AI.</p>
+                        <h2>Meet the Team</h2>
+                        <p>Built collaboratively as a group academic project for CareerGuide AI.</p>
                     </div>
-                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mt-2 mt-md-0">
-                        Team CareerGuide &bull; 4 Members
+                    <span class="about-team-badge">
+                        <i class="ri-team-line" aria-hidden="true"></i>
+                        4 team members
                     </span>
                 </div>
 
-                <div class="row g-3">
-                    <div class="col-md-6 col-xl-3">
-                        <div class="border rounded-4 p-3 h-100 bg-light-subtle">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                                    YB
-                                </div>
-                                <div>
-                                    <h3 class="h6 fw-bold mb-0 text-dark">Yash Bulchandani</h3>
-                                    <small class="text-primary fw-medium">Full-Stack &amp; System Architecture</small>
-                                </div>
-                            </div>
-                            <p class="text-muted small mb-0">Backend APIs, MongoDB schemas, Application Tracker workflow, and cloud deployment.</p>
+                <div class="about-team-grid">
+                    <article class="about-team-card team-blue">
+                        <div class="about-member-top">
+                            <div class="about-member-avatar">YB</div>
+                            <span class="about-member-number">01</span>
                         </div>
-                    </div>
+                        <h3>Yash Bulchandani</h3>
+                        <p class="about-member-role"><i class="ri-code-s-slash-line" aria-hidden="true"></i> Full-Stack &amp; System Architecture</p>
+                        <p class="about-member-description">Backend APIs, MongoDB schemas, Application Tracker workflow, and cloud deployment.</p>
+                        <div class="about-member-focus"><span>Backend</span><span>MongoDB</span><span>Cloud</span></div>
+                    </article>
 
-                    <div class="col-md-6 col-xl-3">
-                        <div class="border rounded-4 p-3 h-100 bg-light-subtle">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <div class="rounded-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                                    AA
-                                </div>
-                                <div>
-                                    <h3 class="h6 fw-bold mb-0 text-dark">Aaryan</h3>
-                                    <small class="text-success fw-medium">Frontend Views &amp; UI/UX</small>
-                                </div>
-                            </div>
-                            <p class="text-muted small mb-0">Responsive Bootstrap 5 layouts, EJS templates, dashboard views, and user interface.</p>
+                    <article class="about-team-card team-green">
+                        <div class="about-member-top">
+                            <div class="about-member-avatar">AA</div>
+                            <span class="about-member-number">02</span>
                         </div>
-                    </div>
+                        <h3>Aaryan</h3>
+                        <p class="about-member-role"><i class="ri-layout-4-line" aria-hidden="true"></i> Frontend Views &amp; UI/UX</p>
+                        <p class="about-member-description">Responsive Bootstrap layouts, EJS templates, dashboard views, and user interface.</p>
+                        <div class="about-member-focus"><span>UI/UX</span><span>EJS</span><span>Responsive</span></div>
+                    </article>
 
-                    <div class="col-md-6 col-xl-3">
-                        <div class="border rounded-4 p-3 h-100 bg-light-subtle">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <div class="rounded-circle bg-info text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                                    JG
-                                </div>
-                                <div>
-                                    <h3 class="h6 fw-bold mb-0 text-dark">Jignesh</h3>
-                                    <small class="text-info fw-medium">Career Modules &amp; Data Seeding</small>
-                                </div>
-                            </div>
-                            <p class="text-muted small mb-0">Job &amp; internship listings, career roadmaps, skill gap datasets, and database seeding.</p>
+                    <article class="about-team-card team-violet">
+                        <div class="about-member-top">
+                            <div class="about-member-avatar">JG</div>
+                            <span class="about-member-number">03</span>
                         </div>
-                    </div>
+                        <h3>Jignesh</h3>
+                        <p class="about-member-role"><i class="ri-database-2-line" aria-hidden="true"></i> Career Modules &amp; Data</p>
+                        <p class="about-member-description">Job and internship listings, career roadmaps, skill datasets, and database seeding.</p>
+                        <div class="about-member-focus"><span>Careers</span><span>Data</span><span>Roadmaps</span></div>
+                    </article>
 
-                    <div class="col-md-6 col-xl-3">
-                        <div class="border rounded-4 p-3 h-100 bg-light-subtle">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <div class="rounded-circle bg-warning text-dark fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                                    KR
-                                </div>
-                                <div>
-                                    <h3 class="h6 fw-bold mb-0 text-dark">Krish</h3>
-                                    <small class="text-warning-emphasis fw-medium">Testing, ATS &amp; Documentation</small>
-                                </div>
-                            </div>
-                            <p class="text-muted small mb-0">ATS resume flow verification, mock interview testing, and college project documentation.</p>
+                    <article class="about-team-card team-amber">
+                        <div class="about-member-top">
+                            <div class="about-member-avatar">KR</div>
+                            <span class="about-member-number">04</span>
                         </div>
-                    </div>
+                        <h3>Krish</h3>
+                        <p class="about-member-role"><i class="ri-test-tube-line" aria-hidden="true"></i> Testing &amp; Documentation</p>
+                        <p class="about-member-description">ATS flow verification, mock interview testing, and college project documentation.</p>
+                        <div class="about-member-focus"><span>ATS</span><span>Testing</span><span>Docs</span></div>
+                    </article>
                 </div>
             </div>
         </section>
