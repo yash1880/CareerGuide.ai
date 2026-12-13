@@ -127,7 +127,12 @@ test('About page describes the mission, working features, student benefits, and 
     assert.match(html, /Understand your starting point/);
     assert.match(html, /Prepare with a plan/);
     assert.match(html, /Practise and keep moving/);
-    assert.equal((html.match(/<section\b/g) || []).length, 13);
+    assert.equal((html.match(/<section\b/g) || []).length, 14);
+    assert.match(html, /Meet the Team/);
+    assert.match(html, /Yash Bulchandani/);
+    assert.match(html, /Aaryan/);
+    assert.match(html, /Jignesh/);
+    assert.match(html, /Krish/);
     assert.match(html, /For students figuring out what comes next/);
     assert.match(html, /Discover careers beyond job titles/);
     assert.match(html, /Turn skill gaps into learning priorities/);

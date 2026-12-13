@@ -196,6 +196,7 @@ body:has(#appSidebar) {
 .about-preparation,
 .about-opportunities,
 .about-principles,
+.about-team,
 .about-cta {
     overflow: hidden;
     border-radius: 24px;
@@ -985,6 +986,200 @@ body:has(#appSidebar) {
     color: #fff;
 }
 
+.about-team {
+    position: relative;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border: 1px solid #dfe8f2;
+    background: linear-gradient(145deg, #f7fafc 0%, #edf4fb 100%);
+}
+
+.about-team-shell {
+position: relative;
+}
+
+.about-team-heading {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+gap: 1.5rem;
+margin-bottom: 1.6rem;
+}
+
+.about-team-heading h2 {
+    margin: 0.55rem 0 0.45rem;
+    color: #17365a;
+    font-size: clamp(1.8rem, 3.5vw, 2.45rem);
+}
+
+.about-team-heading p {
+margin-bottom: 0;
+}
+
+.about-team-badge {
+display: inline-flex;
+flex: 0 0 auto;
+align-items: center;
+gap: 0.45rem;
+padding: 0.58rem 0.85rem;
+border: 1px solid #d7e6f4;
+border-radius: 999px;
+color: #2f6d9f;
+background: #fff;
+font-size: 0.75rem;
+font-weight: 800;
+box-shadow: 0 7px 18px rgba(33, 83, 130, 0.07);
+}
+
+.about-team-grid {
+display: flex;
+width: 100%;
+}
+
+.about-team-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 1.35rem;
+    border: 1px solid #dce6f0 !important;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(24, 65, 105, 0.08) !important;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.about-team-card::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--team-accent), color-mix(in srgb, var(--team-accent) 35%, #fff));
+    content: "";
+}
+
+.about-team-card:hover {
+transform: translateY(-5px);
+border-color: var(--team-border);
+box-shadow: 0 16px 34px rgba(34, 78, 124, 0.11);
+}
+
+.team-blue {
+--team-accent: #3b82c4;
+--team-border: #bdd7ef;
+--team-soft: #edf5fd;
+--team-shadow: rgba(59, 130, 196, 0.22);
+}
+
+.team-green {
+--team-accent: #44a67d;
+--team-border: #badcca;
+--team-soft: #edf8f3;
+--team-shadow: rgba(68, 166, 125, 0.22);
+}
+
+.team-violet {
+--team-accent: #7c67b7;
+--team-border: #d1c7ec;
+--team-soft: #f3f0fb;
+--team-shadow: rgba(124, 103, 183, 0.22);
+}
+
+.team-amber {
+--team-accent: #d08a32;
+--team-border: #e8cca5;
+--team-soft: #fff6e8;
+--team-shadow: rgba(208, 138, 50, 0.22);
+}
+
+.about-member-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+    padding-top: 0.15rem;
+}
+
+.about-member-avatar {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--team-accent);
+    box-shadow: 0 8px 18px var(--team-shadow);
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+}
+
+.about-member-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.32rem 0.48rem;
+    border: 1px solid var(--team-border);
+    border-radius: 999px;
+    color: var(--team-accent);
+    background: var(--team-soft);
+    font-size: 0.59rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.about-team-card h3 {
+    margin-bottom: 0.42rem;
+    color: #1d3552;
+    font-size: 1.08rem;
+    font-weight: 850;
+}
+
+.about-member-role {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+    color: var(--team-accent) !important;
+    font-size: 0.78rem !important;
+    font-weight: 800;
+    line-height: 1.45 !important;
+}
+
+.about-member-role i {
+flex: 0 0 auto;
+font-size: 1.05rem;
+}
+
+.about-member-description {
+    min-height: 86px;
+    margin-bottom: 1rem;
+    color: #66798d;
+    font-size: 0.82rem !important;
+    line-height: 1.7 !important;
+}
+
+.about-member-focus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid #edf1f5;
+}
+
+.about-member-focus span {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.34rem 0.52rem;
+    border: 1px solid #edf1f5;
+    border-radius: 8px;
+    color: #5d7185;
+    background: #f7f9fb;
+    font-size: 0.64rem;
+    font-weight: 800;
+}
+
 .about-cta {
     position: relative;
     isolation: isolate;
@@ -1148,6 +1343,7 @@ body:has(#appSidebar) {
     .about-journey-grid::before {
         display: none;
     }
+
 }
 
 @media (max-width: 767.98px) {
@@ -1163,6 +1359,7 @@ body:has(#appSidebar) {
     .about-preparation,
     .about-opportunities,
     .about-principles,
+    .about-team,
     .about-cta {
         border-radius: 18px;
     }
@@ -1235,6 +1432,15 @@ body:has(#appSidebar) {
         min-height: 170px;
     }
 
+    .about-team-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .about-member-description {
+        min-height: 0;
+    }
+
     .about-cta-decoration {
         right: 6%;
         bottom: 7%;
@@ -1268,11 +1474,13 @@ body:has(#appSidebar) {
 
 @media (prefers-reduced-motion: reduce) {
     .about-tool-card,
-    .about-story-image > img {
+    .about-story-image > img,
+    .about-team-card {
         transition: none;
     }
 
     .about-tool-card:hover,
+    .about-team-card:hover,
     .about-feature-story:hover .about-story-image > img {
         transform: none;
     }
