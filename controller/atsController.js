@@ -5,10 +5,9 @@ import { extname } from 'node:path';
 import mammoth from 'mammoth';
 import AtsResult from '../models/AtsResult.js';
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_RESUME_TEXT_LENGTH = 100_000;
 const MAX_JOB_DESCRIPTION_LENGTH = 20_000;
-const DOCX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const ALLOWED_TARGET_ROLES = [
     'MERN Stack Developer',
     'Python / Django / Flask Developer',
@@ -72,6 +71,14 @@ function getGeminiErrorResponse(error) {
         };
     }
 
+    if (error?.status === 503 || /high demand|temporarily unavailable|UNAVAILABLE/i.test(message)) {
+        return {
+            status: 503,
+            message: 'Gemini is temporarily busy or unavailable. Please wait a moment and try again.',
+            logMessage: `Gemini capacity temporarily unavailable: ${message}`
+        };
+    }
+
     if (error?.name === 'AbortError' || error?.name === 'TimeoutError') {
         return {
             status: 504,
@@ -87,6 +94,13 @@ function getGeminiErrorResponse(error) {
             logMessage: `Gemini rejected the request (HTTP ${error.status}): ${message}`
         };
     }
+    if (error?.status === 404) {
+        return {
+            status: 503,
+            message: 'The configured Gemini model is unavailable. Set GEMINI_MODEL=gemini-3.5-flash-lite in your .env file and restart the server.',
+            logMessage: `Gemini model is unavailable (HTTP 404): ${message}`
+        };
+    }
 
     return {
         status: error?.status || 502,
@@ -99,7 +113,10 @@ async function extractResumeText(file) {
     const extension = extname(file.originalname).toLowerCase();
     let text;
 
-    if (extension === '.pdf' && file.mimetype === 'application/pdf') {
+    const isPdf = extension === '.pdf' &&
+        file.buffer.subarray(0, 5).toString('ascii').startsWith('%PDF-');
+
+    if (isPdf) {
         // Lazy import: pdf-parse sirf PDF upload par load hoga (Vercel startup crash se bachne ke liye)
         const { PDFParse } = await import('pdf-parse');
         const parser = new PDFParse({ data: file.buffer });
@@ -109,7 +126,7 @@ async function extractResumeText(file) {
         } finally {
             await parser.destroy();
         }
-    } else if (extension === '.docx' && file.mimetype === DOCX_MIME_TYPE) {
+    } else if (extension === '.docx') {
         const extractedDocument = await mammoth.extractRawText({ buffer: file.buffer });
         text = extractedDocument.value;
     } else {
@@ -221,22 +238,57 @@ async function analyzeResume(resumeText, jobDescription, targetRole) {
     }
 
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: createAnalysisPrompt(resumeText, jobDescription, targetRole),
-        config: {
-            systemInstruction: 'You are a careful, evidence-based professional ATS resume analyzer. Return only the requested JSON object.',
-            responseMimeType: 'application/json',
-            temperature: 0,
-            maxOutputTokens: 3000
-        }
-    });
+    const maxAttempts = 3;
+    let lastError;
 
-    const responseText = response.text;
-    if (typeof responseText !== 'string' || !responseText.trim()) {
-        throw new AtsError(502, 'Gemini returned an empty result. Please try scanning again.');
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        let timeoutId;
+        const timeoutPromise = new Promise((_, reject) => {
+            timeoutId = setTimeout(
+                () => reject(Object.assign(new Error('Gemini analysis timed out'), { name: 'TimeoutError' })),
+                30_000
+            );
+        });
+
+        try {
+            const response = await Promise.race([
+                ai.models.generateContent({
+                    model: GEMINI_MODEL,
+                    contents: createAnalysisPrompt(resumeText, jobDescription, targetRole),
+                    config: {
+                        systemInstruction: 'You are a careful, evidence-based professional ATS resume analyzer. Return only the requested JSON object.',
+                        responseMimeType: 'application/json',
+                        temperature: 0,
+                        maxOutputTokens: 3000
+                    }
+                }),
+                timeoutPromise
+            ]);
+
+            const responseText = response.text;
+            if (typeof responseText !== 'string' || !responseText.trim()) {
+                throw new AtsError(502, 'Gemini returned an empty result. Please try scanning again.');
+            }
+            return parseAndValidateAnalysis(responseText);
+        } catch (error) {
+            lastError = error;
+            const status = error?.status || error?.code;
+            const isTransient = status === 503 ||
+                error?.name === 'TimeoutError' ||
+                error?.name === 'AbortError' ||
+                /fetch failed|high demand|temporarily unavailable|UNAVAILABLE/i.test(error?.message || '');
+
+            if (!isTransient || attempt === maxAttempts) {
+                throw error;
+            }
+
+            await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
+        } finally {
+            clearTimeout(timeoutId);
+        }
     }
-    return parseAndValidateAnalysis(responseText);
+
+    throw lastError;
 }
 
 export const getAtsPage = async (req, res) => {

@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { GoogleGenAI } from '@google/genai';
 import Roadmap from '../models/Roadmap.js';
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const EXPERIENCE_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 class RoadmapError extends Error {

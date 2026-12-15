@@ -42,7 +42,7 @@ test('AI counselor validates the question before making a request', async () => 
 });
 
 test('AI counselor defaults to a supported text-generation model', () => {
-    assert.equal(DEFAULT_GEMINI_MODEL, 'gemini-3.8-flash');
+    assert.equal(DEFAULT_GEMINI_MODEL, 'gemini-3.5-flash-lite');
 });
 
 test('AI counselor uses Gemini Interactions API without storing user prompts', async () => {
@@ -60,7 +60,7 @@ test('AI counselor uses Gemini Interactions API without storing user prompts', a
         };
         const response = await requestCareerGuidance(ai, 'How do I start?');
         assert.equal(response.output_text, 'Build JavaScript fundamentals first.');
-        assert.equal(request.model, 'gemini-3.8-flash');
+        assert.equal(request.model, 'gemini-3.5-flash-lite');
         assert.equal(request.input, 'How do I start?');
         assert.equal(request.store, false);
         assert.equal(request.generation_config.max_output_tokens, 1200);
