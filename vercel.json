@@ -1,7 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app.js": {
-      "includeFiles": "{views,public}/**"
+      "includeFiles": "{views,public,node_modules/pdf-parse,node_modules/pdfjs-dist,node_modules/@napi-rs}/**"
     }
   }
 }
