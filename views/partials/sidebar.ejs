@@ -25,7 +25,7 @@
     <hr class="my-3 text-muted">
 
     <!-- Sidebar Navigation Links -->
-    <ul class="nav nav-pills flex-column gap-1 sidebar-navigation">
+    <ul class="nav nav-pills flex-column gap-2 sidebar-navigation">
         <li class="nav-item">
             <a href="/dashboard"
                 class="nav-link sidebar-nav-link fw-semibold rounded-3 py-2 px-3 <%= sidebarPath === '/dashboard' ? 'active bg-primary text-white' : 'text-dark' %>"
@@ -169,20 +169,20 @@
         }
 
         .sidebar-navigation::-webkit-scrollbar {
-            width: 8px;
+            width: 10px;
         }
 
         .sidebar-navigation::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: #e2e8f0;
         }
 
         .sidebar-navigation::-webkit-scrollbar-thumb {
             border-radius: 999px;
-            background: #94a3b8;
+            background: #64748b;
         }
 
         .sidebar-navigation::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+            background: #475569;
         }
 
         .sidebar-page-content {
@@ -201,6 +201,8 @@
             align-items: center;
             gap: 0.75rem;
             min-width: 0;
+            padding-top: 0.625rem !important;
+            padding-bottom: 0.625rem !important;
             transition: background-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
         }
 
@@ -212,7 +214,7 @@
             overflow-x: hidden;
             overscroll-behavior: contain;
             scrollbar-width: thin;
-            scrollbar-color: #94a3b8 #f1f5f9;
+            scrollbar-color: #64748b #e2e8f0;
         }
 
         .sidebar-navigation > li {

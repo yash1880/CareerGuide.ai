@@ -225,9 +225,10 @@ test('sidebar keeps long active labels aligned with their text and marks the cur
     assert.match(html, /id="sidebarBackdrop"/);
     assert.match(html, /@media \(max-width: 991\.98px\)/);
     assert.match(html, /event\.key === 'Escape'/);
-    assert.match(html, /class="nav nav-pills flex-column gap-1 sidebar-navigation"/);
+    assert.match(html, /class="nav nav-pills flex-column gap-2 sidebar-navigation"/);
     assert.match(html, /sidebar-navigation\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-height:\s*0;[^}]*overflow-y:\s*scroll;/);
-    assert.match(html, /\.sidebar-navigation::-webkit-scrollbar\s*\{[^}]*width:\s*8px;/);
+    assert.match(html, /sidebar-navigation \.sidebar-nav-link\s*\{[^}]*padding-top:\s*0\.625rem !important;[^}]*padding-bottom:\s*0\.625rem !important;/);
+    assert.match(html, /\.sidebar-navigation::-webkit-scrollbar\s*\{[^}]*width:\s*10px;/);
     assert.match(html, /class="dropdown dropup sidebar-user-footer/);
     assert.match(html, /sidebar-user-footer\s*\{[^}]*flex:\s*0 0 auto;/);
     assert.equal((html.match(/href="\/applications"/g) || []).length, 1);
@@ -235,7 +236,7 @@ test('sidebar keeps long active labels aligned with their text and marks the cur
     assert.doesNotMatch(html, /LinkedIn Profile Review|linkedin-reviewer/);
     assert.ok(html.indexOf('href="/dashboard"') < html.indexOf('href="/ai/mock-interview"'));
     assert.ok(html.indexOf('href="/ai/mock-interview"') < html.indexOf('href="/ai/mock-interview/tracker"'));
-    assert.ok(html.indexOf('class="nav nav-pills flex-column gap-1 sidebar-navigation"') <
+    assert.ok(html.indexOf('class="nav nav-pills flex-column gap-2 sidebar-navigation"') <
         html.indexOf('class="dropdown dropup sidebar-user-footer'));
     assert.match(html, /overflow-y:\s*scroll;\s*overflow-x:\s*hidden;/);
     assert.match(html, /overflow:\s*hidden;/);
