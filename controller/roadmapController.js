@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import { GoogleGenAI } from '@google/genai';
 import Roadmap from '../models/Roadmap.js';
+import { withGeminiModelFallback } from '../services/gemini.js';
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const EXPERIENCE_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
 
 class RoadmapError extends Error {
@@ -140,11 +140,14 @@ async function requestRoadmapFromGemini(targetRole, experienceLevel, weeklyHours
         throw new RoadmapError(503, 'Roadmap generation is not configured yet. Add GEMINI_API_KEY to your .env file and restart the server.');
     }
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: { timeout: 45_000 }
+    });
     let response;
     try {
-        response = await ai.models.generateContent({
-            model: GEMINI_MODEL,
+        response = await withGeminiModelFallback((model) => ai.models.generateContent({
+            model,
             contents: `${createRoadmapPrompt(targetRole, experienceLevel, weeklyHours, currentSkills)}${correctionNote}`,
             config: {
                 systemInstruction: 'You create realistic, personalized career learning plans. Return only valid JSON in the requested structure.',
@@ -152,7 +155,7 @@ async function requestRoadmapFromGemini(targetRole, experienceLevel, weeklyHours
                 temperature: 0.3,
                 maxOutputTokens: 7000
             }
-        });
+        }));
     } catch (error) {
         if (error?.name === 'AbortError' || error?.name === 'TimeoutError') {
             throw new RoadmapError(504, 'Roadmap generation took too long. Please try again.');
@@ -162,6 +165,9 @@ async function requestRoadmapFromGemini(targetRole, experienceLevel, weeklyHours
         console.error(`Gemini roadmap request failed${status ? ` (HTTP ${status})` : ''}: ${message || 'Unknown error'}`);
         if (status === 429 || /quota|rate.?limit|resource.?exhausted/i.test(message)) {
             throw new RoadmapError(503, 'Gemini free-tier quota has been reached. Please wait for it to reset and try again.');
+        }
+        if (status === 503 || /high demand|temporarily unavailable|unavailable/i.test(message)) {
+            throw new RoadmapError(503, 'Gemini is temporarily busy. Please wait a moment and try again.');
         }
         if (status === 400 || status === 401 || status === 403) {
             throw new RoadmapError(503, 'Gemini rejected the API key or request. Check GEMINI_API_KEY in your .env file.');

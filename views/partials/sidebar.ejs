@@ -160,9 +160,29 @@
         }
 
         #appSidebar {
-            overflow-y: auto;
-            overscroll-behavior: contain;
             transition: transform 220ms ease;
+        }
+
+        #appSidebar > a,
+        #appSidebar > hr {
+            flex: 0 0 auto;
+        }
+
+        .sidebar-navigation::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar-navigation::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .sidebar-navigation::-webkit-scrollbar-thumb {
+            border-radius: 999px;
+            background: #94a3b8;
+        }
+
+        .sidebar-navigation::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
         }
 
         .sidebar-page-content {
@@ -192,6 +212,7 @@
             overflow-x: hidden;
             overscroll-behavior: contain;
             scrollbar-width: thin;
+            scrollbar-color: #94a3b8 #f1f5f9;
         }
 
         .sidebar-navigation > li {

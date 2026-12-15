@@ -4,8 +4,8 @@ import { extname } from 'node:path';
 
 import mammoth from 'mammoth';
 import AtsResult from '../models/AtsResult.js';
+import { withGeminiModelFallback } from '../services/gemini.js';
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_RESUME_TEXT_LENGTH = 100_000;
 const MAX_JOB_DESCRIPTION_LENGTH = 20_000;
 const ALLOWED_TARGET_ROLES = [
@@ -97,7 +97,7 @@ function getGeminiErrorResponse(error) {
     if (error?.status === 404) {
         return {
             status: 503,
-            message: 'The configured Gemini model is unavailable. Set GEMINI_MODEL=gemini-3.5-flash-lite in your .env file and restart the server.',
+            message: 'The configured Gemini model is unavailable. Check GEMINI_MODEL in your environment and restart the server.',
             logMessage: `Gemini model is unavailable (HTTP 404): ${message}`
         };
     }
@@ -237,58 +237,26 @@ async function analyzeResume(resumeText, jobDescription, targetRole) {
         throw new AtsError(503, 'Gemini is not configured yet. Add GEMINI_API_KEY to your .env file and restart the server.');
     }
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const maxAttempts = 3;
-    let lastError;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        let timeoutId;
-        const timeoutPromise = new Promise((_, reject) => {
-            timeoutId = setTimeout(
-                () => reject(Object.assign(new Error('Gemini analysis timed out'), { name: 'TimeoutError' })),
-                30_000
-            );
-        });
-
-        try {
-            const response = await Promise.race([
-                ai.models.generateContent({
-                    model: GEMINI_MODEL,
-                    contents: createAnalysisPrompt(resumeText, jobDescription, targetRole),
-                    config: {
-                        systemInstruction: 'You are a careful, evidence-based professional ATS resume analyzer. Return only the requested JSON object.',
-                        responseMimeType: 'application/json',
-                        temperature: 0,
-                        maxOutputTokens: 3000
-                    }
-                }),
-                timeoutPromise
-            ]);
-
-            const responseText = response.text;
-            if (typeof responseText !== 'string' || !responseText.trim()) {
-                throw new AtsError(502, 'Gemini returned an empty result. Please try scanning again.');
-            }
-            return parseAndValidateAnalysis(responseText);
-        } catch (error) {
-            lastError = error;
-            const status = error?.status || error?.code;
-            const isTransient = status === 503 ||
-                error?.name === 'TimeoutError' ||
-                error?.name === 'AbortError' ||
-                /fetch failed|high demand|temporarily unavailable|UNAVAILABLE/i.test(error?.message || '');
-
-            if (!isTransient || attempt === maxAttempts) {
-                throw error;
-            }
-
-            await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
-        } finally {
-            clearTimeout(timeoutId);
+    const ai = new GoogleGenAI({
+        apiKey: process.env.GEMINI_API_KEY,
+        httpOptions: { timeout: 45_000 }
+    });
+    const response = await withGeminiModelFallback((model) => ai.models.generateContent({
+        model,
+        contents: createAnalysisPrompt(resumeText, jobDescription, targetRole),
+        config: {
+            systemInstruction: 'You are a careful, evidence-based professional ATS resume analyzer. Return only the requested JSON object.',
+            responseMimeType: 'application/json',
+            temperature: 0,
+            maxOutputTokens: 3000
         }
-    }
+    }));
 
-    throw lastError;
+    const responseText = response.text;
+    if (typeof responseText !== 'string' || !responseText.trim()) {
+        throw new AtsError(502, 'Gemini returned an empty result. Please try scanning again.');
+    }
+    return parseAndValidateAnalysis(responseText);
 }
 
 export const getAtsPage = async (req, res) => {

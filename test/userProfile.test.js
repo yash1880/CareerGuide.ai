@@ -226,7 +226,8 @@ test('sidebar keeps long active labels aligned with their text and marks the cur
     assert.match(html, /@media \(max-width: 991\.98px\)/);
     assert.match(html, /event\.key === 'Escape'/);
     assert.match(html, /class="nav nav-pills flex-column gap-1 sidebar-navigation"/);
-    assert.match(html, /sidebar-navigation\s*\{[^}]*overflow-y:\s*auto;/);
+    assert.match(html, /sidebar-navigation\s*\{[^}]*flex:\s*1 1 auto;[^}]*min-height:\s*0;[^}]*overflow-y:\s*auto;/);
+    assert.match(html, /\.sidebar-navigation::-webkit-scrollbar\s*\{[^}]*width:\s*8px;/);
     assert.match(html, /class="dropdown dropup sidebar-user-footer/);
     assert.match(html, /sidebar-user-footer\s*\{[^}]*flex:\s*0 0 auto;/);
     assert.equal((html.match(/href="\/applications"/g) || []).length, 1);
@@ -237,6 +238,7 @@ test('sidebar keeps long active labels aligned with their text and marks the cur
     assert.ok(html.indexOf('class="nav nav-pills flex-column gap-1 sidebar-navigation"') <
         html.indexOf('class="dropdown dropup sidebar-user-footer'));
     assert.match(html, /overflow-y:\s*auto;\s*overflow-x:\s*hidden;/);
+    assert.match(html, /overflow:\s*hidden;/);
 
     const mockInterviewHtml = await ejs.renderFile(path.join(viewsDirectory, 'partials/sidebar.ejs'), {
         user: { name: 'Student', profileImage: '' },
